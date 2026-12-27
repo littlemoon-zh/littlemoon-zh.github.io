@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#132f40">
+<title>南京政事地图 · 国民政府时期 1927—1949</title>
+<meta name="description" content="在南京街巷寻找蒋介石、戴笠、李宗仁等人的足迹，查看特务机关、将领公馆与事件现场的照片、门牌、史料。">
+<link rel="icon" href="mark.svg">
+<link rel="preload" href="song.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="guide.js" defer></script>
+<script src="credits.js" defer></script>
+<script src="app.js" defer></script>
+<script src="map.js" defer></script>
+</head>
+<body>
+<header id="mast">
+<button class="wordmark" data-do="home" aria-label="南京政事地图，显示全部地点"><img src="mark.svg" alt=""><b>南京政事地图</b><span class="period">国民政府时期 <em>1927 — 1949</em></span></button>
+<nav id="tabs" aria-label="主导航">
+<button data-view="map" aria-current="page"><i data-icon="map"></i>地图</button>
+<button data-view="people"><i data-icon="users"></i>人物</button>
+<button data-view="events"><i data-icon="book"></i>事件</button>
+<button data-view="register"><i data-icon="library"></i>名录</button>
+<button data-view="saved"><i data-icon="bookmark"></i>收藏</button>
+</nav>
+<div class="tools"><button data-do="search" class="search" aria-label="搜索人物、门牌或事件"><i data-icon="search"></i><span>搜索人物、门牌或事件</span></button><button class="round" data-do="info" aria-label="关于这张地图"><i data-icon="info"></i></button></div>
+</header>
+<div id="bar"><div id="topics" aria-label="按线索筛选"></div><button id="standing" aria-pressed="false"><i data-icon="library"></i>老建筑尚存</button></div>
+<main id="walk">
+<aside id="plan" aria-label="地点列表">
+<div class="listtitle"><div><h1 id="listname">全部地点</h1><span id="count"></span></div><button data-do="toggleList" aria-expanded="false">展开列表</button></div>
+<div id="timeline"></div>
+</aside>
+<section id="terrain" aria-label="南京政事地图">
+<div id="maparea" tabindex="0" aria-label="旧址分布图，可用方向键平移、加减号缩放"><canvas id="paper"></canvas><div id="pins"></div></div>
+
+<div class="cityswitch"><button data-do="urban">城区</button><button data-do="overview">全域</button><button data-do="closepins" aria-label="切换重叠地点显示方式">合并近邻</button></div>
+<div class="compass"><span>北</span><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="21.5" fill="#fffef2" fill-opacity=".5" stroke="currentColor" stroke-width=".7"/><circle cx="30" cy="30" r="18" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="1 2.14"/><path d="M5 30L30 27 55 30 30 33Z" fill="currentColor"/><path d="M30 30L25 31 30 3 35 31Z" fill="#b64830"/><path d="M30 30L25 29 30 57 35 29Z" fill="currentColor"/><path d="M30 3V57L35 30Z" fill="#fff8e6" opacity=".45"/><circle cx="30" cy="30" r="3" fill="#fcf6e9" stroke="currentColor"/></svg></div>
+<div class="controls"><button data-do="fit" title="显示全部地点" aria-label="显示全部地点"><i data-icon="fit"></i></button><button data-do="locate" aria-label="我的位置" title="我的位置"><i data-icon="gps"></i></button><div><button data-do="plus" aria-label="放大"><i data-icon="plus"></i></button><button data-do="minus" aria-label="缩小"><i data-icon="minus"></i></button></div></div>
+<div class="mapfoot"><span id="scale"></span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 贡献者</a></div>
+
+</section>
+</main>
+<section id="catalog" hidden></section>
+<dialog id="dialog"></dialog>
+<div role="status" id="toast" hidden></div>
+</body></html>
