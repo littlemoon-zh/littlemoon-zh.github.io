@@ -6,12 +6,14 @@
     <meta name="theme-color" content="#113e3c" />
     <meta
       name="description"
-      content="从颈椎、胸廓到肩胛与肩袖，逐步读懂 22 个常见动作。分步图解、发力原理、3D 解剖与手机跟练。"
+      content="从颈椎、胸廓到肩胛与肩袖，逐步读懂 22 个常见动作。可旋转的肌肉骨骼、逐帧分解、发力原理与手机跟练。"
     />
     <title>肩颈运动图谱 · Motion Atlas</title>
     <link rel="icon" href="/favicon.ico" />
-    <link rel="stylesheet" href="atlas.css" />
-    <script type="module" src="atlas.js"></script>
+    <link rel="stylesheet" href="atlas.css?v=3" />
+    <link rel="stylesheet" href="lab.css" />
+    <link rel="preload" href="body.dat" as="fetch" crossorigin />
+    <script type="module" src="atlas.js?v=3"></script>
   </head>
   <body>
     <header>
@@ -36,7 +38,7 @@
         <nav aria-label="主要功能">
           <button id="browse"><i data-icon="list"></i>动作库</button>
           <button id="learn"><i data-icon="book"></i>原理课</button>
-          <a href="anatomy.html"><i data-icon="box"></i>3D 解剖</a>
+          <a href="anatomy.html"><i data-icon="box"></i>结构图谱</a>
         </nav>
         <button id="safe"><i data-icon="shield"></i>安全提示</button>
       </div>

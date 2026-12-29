@@ -1,7 +1,7 @@
-import { byId, exercises, lessons, sources, structures } from './library.js'
-import { plate } from './poses.js'
-import { icon, $, $$, pad, smooth, stageName } from './ui.js'
-import { setup } from './coach.js'
+import { byId, exercises, lessons, sources, structures } from './library.js?v=3'
+import { connect, layout, attribution } from './lab.js'
+import { icon, $, $$, pad } from './ui.js?v=3'
+import { setup } from './coach.js?v=3'
 
 const small = matchMedia('(max-width: 960px)')
 const panel = $('#panel'),
@@ -9,8 +9,7 @@ const panel = $('#panel'),
   workspace = $('#workspace')
 const library = document.createElement('div')
 let current = exercises[0],
-  phase = 0,
-  frame = 0,
+  studio,
   filter = '全部',
   saved = [],
   local = true
@@ -76,7 +75,7 @@ function visible() {
         .includes(word),
   )
 }
-const thumbs = new Map(exercises.map((e) => [e.id, plate(e.id, 2, false)]))
+const numbers = new Map(exercises.map((e, i) => [e.id, pad(i + 1)]))
 function results() {
   for (const b of $$('[data-filter]')) b.setAttribute('aria-pressed', b.dataset.filter === filter)
   $('#favorites').setAttribute('aria-pressed', filter === '收藏')
@@ -88,7 +87,7 @@ function results() {
     (rows
       .map(
         (e) =>
-          `<a class="result" href="#${e.id}" ${current === e ? 'aria-current="true"' : ''}><span class="thumb">${thumbs.get(e.id)}</span><span><b>${e.name}</b><small>${e.focus}</small></span>${icon(saved.includes(e.id) ? 'saved' : 'next', saved.includes(e.id))}</a>`,
+          `<a class="result" href="#${e.id}" ${current === e ? 'aria-current="true"' : ''}><span class="thumb">${numbers.get(e.id)}</span><span><b>${e.name}</b><small>${e.focus}</small></span>${icon(saved.includes(e.id) ? 'saved' : 'next', saved.includes(e.id))}</a>`,
       )
       .join('') ||
       `<div class="empty">${filter === '收藏' && !saved.length ? '点动作名称旁的书签，即可收藏。' : '未找到匹配动作。'}<button data-filter="全部">查看全部</button></div>`)
@@ -122,57 +121,17 @@ library.onclick = (e) => {
     $('#results').scrollTop = 0
   }
 }
-function setPhase(i) {
-  phase = i
-  for (const b of $$('[data-phase]')) b.setAttribute('aria-pressed', Number(b.dataset.phase) === i)
-  $('#cue').innerHTML = `<strong>${current.steps[i][0]}</strong><p>${current.steps[i][1]}</p>`
-  $('#position').textContent = pad(i + 1) + ' / 04'
-}
-function draw(s) {
-  $('#drawing').innerHTML = plate(current.id, s)
-}
-function playState() {
-  const b = $('#demo')
-  if (b) b.innerHTML = frame ? icon('pause', true) + '暂停' : icon('play', true) + '播放分解'
-}
 function stop() {
-  cancelAnimationFrame(frame)
-  frame = 0
-  playState()
+  studio?.pause()
 }
-function preview() {
-  if (frame) {
-    stop()
-    return
-  }
-  const started = performance.now()
-  let last = -100,
-    pose = -1
-  function advance(now) {
-    const elapsed = (now - started) % 10000
-    const i = Math.floor(elapsed / 2500)
-    if (phase !== i) setPhase(i)
-    if (now - last >= 40) {
-      const t = Math.min(1, (elapsed % 2500) / 1750)
-      const next = i === 0 ? 0 : i - 1 + smooth(t)
-      if (next !== pose) {
-        draw(next)
-        pose = next
-      }
-      last = now
-    }
-    frame = requestAnimationFrame(advance)
-  }
-  advance(started)
-  playState()
-}
+$('#coach').addEventListener('close', () => studio?.restore())
 function saveButton() {
   const on = saved.includes(current.id)
   $('#save').innerHTML = icon('saved', on) + '<span>' + (on ? '已收藏' : '收藏') + '</span>'
   $('#save').setAttribute('aria-label', on ? '取消收藏' : '收藏动作')
   $('#save').setAttribute('aria-pressed', on)
 }
-function render() {
+function render(preset) {
   const e = current,
     n = exercises.indexOf(e)
   $('nav a').href = 'anatomy.html?from=' + e.id
@@ -181,27 +140,18 @@ function render() {
  <div><div class="eyebrow"><b>${pad(n + 1)} / ${exercises.length}</b> <span></span> ${e.group}　·　${e.level}</div>
  <h1>${e.name}</h1><p class="meta">${e.gear}${e.side ? ' · 双侧' : ''} <span>·</span> ${e.focus}</p></div><button id="save"></button></div>
  <div class="lesson">
- <section class="visual">
- <div class="paper"><div class="plateTop"><span>${e.en}</span><span id="position"></span></div><div id="drawing" role="img" aria-label="${e.name}动作示意，各步说明见动作分解"></div></div>
- <div class="transport"><button id="demo"></button><div class="bars">${stageName.map((k, i) => `<button data-phase="${i}" aria-label="第 ${i + 1} 步 ${k}">${k}</button>`).join('')}</div></div>
- </section>
- <section class="breakdown"><h2>动作分解 ${e.side ? '<small>左右两侧</small>' : ''}</h2>
- ${e.steps.map(([title, desc], i) => `<button class="step" data-phase="${i}"><i>${pad(i + 1)}</i><span><strong>${title}</strong><span>${desc}</span></span></button>`).join('')}
- <div id="cue"></div>
- </section></div>
+ ${layout(e)}</div>
  <div class="actionLine"><button class="warning" data-safe>${icon('shield')}严重或反复不适请先就医评估，疼痛即停。${icon('next')}</button>
  <div class="dock"><button id="choose">${icon('list')}动作库</button><button id="start" class="primary">${icon('play', true)}单项跟练</button><button id="next">下一项${icon('next')}</button></div></div>
  <section class="explain">
  <article><h2>为什么这样做</h2><p>${e.why}</p>
- <div class="models">${e.parts.map((k) => model('part=' + k, structures[k])).join('')}${e.model ? model('move=' + e.model, '3D 看' + byId.get(e.model).name) : ''}</div>
- <p class="note">3D 模型展示相关结构和基础运动。图示幅度与节拍仅作参考。</p></article>
+ <div class="models">${e.parts.map((k) => model('part=' + k, structures[k])).join('')}${e.model ? model('move=' + e.model, '基础运动 · ' + byId.get(e.model).name) : ''}</div>
+ <p class="note">单指旋转，双指缩放或平移。模型为教学示意，颜色不表示用力大小，幅度和节奏请遵医嘱。</p></article>
  <article><h2>做对了吗？</h2><p><b>感受</b>${e.check}</p><p><b>纠错</b>${e.fix}</p><p><b>简化</b>${e.easier}</p>${e.easy ? link(e.easy) : ''}</article>
  </section>
  <div class="pair"><span>对照学习</span>${link(e.compare)}<button data-learn>查看原理课 ${icon('next')}</button></div>
- <details><summary>动作与原理参考</summary>${refs(e.refs)}<p class="note">根据上述资料归纳。图解、提示节奏与简化方法为教学设计，各资料涉及的训练对象和剂量不同。</p></details>`
-  setPhase(['plus', 'prone-y', 'prone-t', 'isometric'].includes(e.id) ? 2 : 1)
-  draw(phase)
-  playState()
+ <details><summary>动作与原理参考</summary>${refs(e.refs)}<p class="note">根据上述资料归纳。图解、提示节奏与简化方法为教学设计，各资料涉及的训练对象和剂量不同。</p></details>${attribution}`
+  studio = connect(e, preset)
   saveButton()
   $('#save').onclick = () => {
     const id = current.id
@@ -214,7 +164,6 @@ function render() {
     saveButton()
     results()
   }
-  $('#demo').onclick = preview
   $('#choose').onclick = focusLibrary
   $('#next').onclick = () => {
     const rows = visible(),
@@ -225,6 +174,7 @@ function render() {
   }
   $('#start').onclick = () => {
     stop()
+    studio.remember()
     setup(e, safety)
   }
 }
@@ -241,9 +191,9 @@ function route() {
   stop()
   if ($('#coach').open) $('#coach').close()
   if (panel.open) panel.close()
-  const id = location.hash.slice(1)
+  const [id, ...preset] = location.hash.slice(1).split('/')
   current = byId.get(id) || exercises[0]
-  render()
+  render(byId.has(id) ? preset : [])
   results()
   window.scrollTo(0, 0)
   if (id === 'learn') learn()
@@ -258,9 +208,7 @@ document.onclick = (e) => {
   }
   const step = e.target.closest('[data-phase]')
   if (step) {
-    stop()
-    setPhase(Number(step.dataset.phase))
-    draw(phase)
+    studio.choose(Number(step.dataset.phase))
   }
   if (e.target.closest('[data-safe],#safe')) safety()
   if (e.target.closest('[data-learn],#learn')) learn()
