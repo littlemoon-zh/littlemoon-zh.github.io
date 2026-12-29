@@ -1,5 +1,5 @@
-import { $, icon, pad, stageName, smooth } from './ui.js'
-import { plate } from './poses.js'
+import { $, icon, pad, stageName, smooth } from './ui.js?v=3'
+import { coachPose } from './lab.js'
 
 const modal = $('#coach')
 const speech = window.speechSynthesis
@@ -88,7 +88,7 @@ function tick(now) {
     $('#command').textContent = '换到左侧'
     $('#direction').textContent = '先让带子松弛，转身换手。检查固定点和站位，准备好再继续。'
     $('#seconds').parentElement.hidden = true
-    $('#coachFig').innerHTML = plate(e.id, 0, false, true)
+    coachPose(e.id, 0, true)
     say('请换到左侧，准备好再点继续')
     return
   }
@@ -108,7 +108,7 @@ function tick(now) {
   $('#fill').style.transform = 'scaleX(' + (i < 0 ? 1 + passed / 6000 : (i + fraction) / 4) + ')'
   const position = i <= 0 ? 0 : i - 1 + smooth(Math.min(1, fraction * 1.2))
   if ((s.pose !== position || s.round !== round) && (!s.drawn || now - s.drawn >= 40)) {
-    $('#coachFig').innerHTML = plate(e.id, position, false, other)
+    coachPose(e.id, position, other)
     s.pose = position
     s.round = round
     s.drawn = now
@@ -208,7 +208,10 @@ export function setup(e, safety) {
     run(e, reps, Number($('#pace').value), voice.checked ? chinese() : null)
   }
 }
-modal.addEventListener('close', stop)
+modal.addEventListener('close', () => {
+  stop()
+  if (!modal.open) modal.replaceChildren()
+})
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause()
 })
